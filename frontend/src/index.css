@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    @apply bg-tapete text-crema font-sans;
+  }
+
+  #root {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Tipografías base */
+  h1 {
+    @apply text-crema font-semibold tracking-tight;
+  }
+  h2 {
+    @apply text-crema/90 font-semibold;
+  }
+}
+
+/* Efecto "tapete" sutil detrás del contenido */
+.tapete-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 18px 18px, 28px 28px;
+  background-position: 0 0, 12px 12px;
+}

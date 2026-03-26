@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    container_name: domino_cubano_postgres
+    # Puerto 5433 en el host para no chocar con un Postgres ya instalado en 5432
+    ports:
+      - '5433:5432'
+    environment:
+      POSTGRES_USER: domino
+      POSTGRES_PASSWORD: domino
+      POSTGRES_DB: domino_cubano
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U domino -d domino_cubano']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres_data:
+

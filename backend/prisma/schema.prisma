@@ -1,0 +1,147 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  BLOCKED
+}
+
+enum GameDominoType {
+  DOUBLE_6
+  DOUBLE_9
+}
+
+enum GameWinCondition {
+  POINTS
+  CAPICUA
+  TRANQUE
+}
+
+enum GameStatus {
+  WAITING
+  ACTIVE
+  FINISHED
+}
+
+enum RoomStatus {
+  WAITING
+  ACTIVE
+  CLOSED
+}
+
+model User {
+  id           String         @id @default(uuid())
+  fullName     String?
+  username     String         @unique
+  email        String         @unique
+  passwordHash String
+  avatar       String?
+  xp           Int            @default(0)
+  level        Int            @default(1)
+  createdAt    DateTime       @default(now())
+
+  friendshipsSent     Friendship[] @relation("FriendshipSender")
+  friendshipsReceived Friendship[] @relation("FriendshipReceiver")
+
+  messagesSent     Message[] @relation("MessageSender")
+  messagesReceived Message[] @relation("MessageReceiver")
+
+  gamePlayers GamePlayer[]
+  gameMoves   GameMove[]
+  roomsHosted Room[] @relation("RoomHost")
+}
+
+model Friendship {
+  userId   String
+  friendId String
+  status   FriendshipStatus @default(PENDING)
+  createdAt DateTime @default(now())
+
+  user   User @relation("FriendshipSender", fields: [userId], references: [id])
+  friend User @relation("FriendshipReceiver", fields: [friendId], references: [id])
+
+  @@id([userId, friendId])
+  @@index([friendId])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  senderId  String
+  receiverId String
+  content   String
+  createdAt DateTime @default(now())
+  read       Boolean  @default(false)
+
+  sender   User @relation("MessageSender", fields: [senderId], references: [id])
+  receiver User @relation("MessageReceiver", fields: [receiverId], references: [id])
+
+  @@index([receiverId, createdAt])
+}
+
+model Game {
+  id           String         @id @default(uuid())
+  mode         String
+  playerCount  Int
+  dominoType   GameDominoType
+  winCondition GameWinCondition
+  status       GameStatus     @default(WAITING)
+  createdAt    DateTime       @default(now())
+
+  gamePlayers GamePlayer[]
+  gameMoves    GameMove[]
+  rooms        Room[]
+}
+
+model GamePlayer {
+  gameId    String
+  userId    String
+  score     Int     @default(0)
+  position  Int
+  isWinner  Boolean @default(false)
+
+  game Game @relation(fields: [gameId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([gameId, userId])
+  @@index([userId])
+}
+
+model GameMove {
+  id        String   @id @default(uuid())
+  gameId    String
+  userId    String
+  tile      String
+  position  Int
+  timestamp DateTime @default(now())
+
+  game Game @relation(fields: [gameId], references: [id])
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([gameId, timestamp])
+}
+
+model Room {
+  id          String     @id @default(uuid())
+  code        String     @unique
+  hostId      String
+  gameId      String?
+  status      RoomStatus @default(WAITING)
+  maxPlayers  Int        @default(4)
+  createdAt   DateTime   @default(now())
+
+  host User @relation("RoomHost", fields: [hostId], references: [id])
+  game Game? @relation(fields: [gameId], references: [id])
+}
